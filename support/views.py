@@ -6,6 +6,7 @@ from .models import Conversation, Message
 from .agents import run_support_agent
 from django.contrib.admin.views.decorators import staff_member_required
 from .event_queue import subscribe,unsubscribe, publish
+from .langchain_agents import run_support_agent_langchain
 
 
 
@@ -27,7 +28,10 @@ def chat(request, order_id):
     publish(conversation.id, event)
 
     #send user msg annd conversation to LLM 
-    reply = run_support_agent(user_message, conversation.id, order.id, request.user.id)
+    #reply = run_support_agent(user_message, conversation.id, order.id, request.user.id)
+
+    reply = run_support_agent_langchain(user_message, conversation.id, order.id, request.user.id)
+
     #store the LLM reply
     Message.objects.create(conversation=conversation, role="assistant", content=reply)
 
